@@ -1,0 +1,731 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Indaco Grouping Tool</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700&display=swap');
+
+  :root {
+    --bg:          #f5f7fa;
+    --white:       #ffffff;
+    --border:      #e2e6ed;
+    --border-mid:  #d0d6e0;
+    --indaco:      #3a57e8;
+    --indaco-dark: #2840c4;
+    --indaco-soft: #eef1fd;
+    --indaco-mid:  #c5cdf9;
+    --accent:      #e8473a;
+    --green:       #1aad6e;
+    --text:        #1a1f2e;
+    --text-mid:    #4a5168;
+    --text-muted:  #8c93a8;
+    --row-alt:     #fafbfd;
+    --shadow-sm:   0 1px 4px rgba(58,87,232,0.07);
+    --shadow-md:   0 4px 16px rgba(58,87,232,0.10);
+    --cell-h:      36px;
+    --radius:      10px;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: 'Inter', sans-serif; font-size: 13.5px;
+    line-height: 1.5; min-height: 100vh;
+  }
+
+  /* ─── HEADER ─── */
+  header {
+    background: var(--white); border-bottom: 1.5px solid var(--border);
+    position: sticky; top: 0; z-index: 200; box-shadow: var(--shadow-sm);
+  }
+  .header-inner {
+    max-width: 1100px; margin: 0 auto; padding: 14px 20px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .logo { display: flex; align-items: center; gap: 10px; }
+  .logo-mark {
+    width: 34px; height: 34px; background: var(--indaco);
+    border-radius: 8px; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  }
+  .logo-mark svg { width: 18px; height: 18px; fill: white; }
+  .logo-text { display: flex; flex-direction: column; }
+  .logo-name {
+    font-family: 'Playfair Display', serif; font-weight: 700;
+    font-size: 17px; color: var(--indaco); letter-spacing: -0.3px; line-height: 1.1;
+  }
+  .logo-tagline {
+    font-size: 10px; font-weight: 500; color: var(--text-muted);
+    letter-spacing: 1.2px; text-transform: uppercase;
+  }
+  .header-btns { display: flex; align-items: center; gap: 8px; }
+
+  /* ─── BUTTONS ─── */
+  .btn {
+    display: inline-flex; align-items: center; gap: 6px; border: none;
+    border-radius: 7px; font-family: 'Inter', sans-serif; font-weight: 600;
+    font-size: 12.5px; cursor: pointer; transition: all 0.15s;
+    white-space: nowrap; padding: 9px 16px;
+  }
+  .btn svg { width: 14px; height: 14px; flex-shrink: 0; }
+  .btn-ghost {
+    background: transparent; border: 1.5px solid var(--border-mid);
+    color: var(--text-mid); padding: 8px 14px;
+  }
+  .btn-ghost:hover { border-color: var(--accent); color: var(--accent); background: #fff5f4; }
+  .btn-primary { background: var(--indaco); color: white; box-shadow: 0 2px 8px rgba(58,87,232,0.28); }
+  .btn-primary:hover { background: var(--indaco-dark); box-shadow: 0 4px 14px rgba(58,87,232,0.38); transform: translateY(-1px); }
+  .btn-primary:active { transform: translateY(0); }
+  .btn-print {
+    background: #f0f4ff; border: 1.5px solid var(--indaco-mid);
+    color: var(--indaco); padding: 8px 14px;
+  }
+  .btn-print:hover { background: var(--indaco-soft); }
+
+  /* ─── PAGE ─── */
+  .page {
+    max-width: 1100px; margin: 0 auto;
+    padding: 24px 20px 48px;
+    display: flex; flex-direction: column; gap: 24px;
+  }
+
+  /* ─── JOB INFO CARD ─── */
+  .info-card {
+    background: var(--white); border: 1.5px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow-sm); padding: 18px 20px;
+  }
+  .info-card-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase;
+    color: var(--text-muted); display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
+  }
+  .info-card-title::before {
+    content: ''; width: 3px; height: 14px; background: var(--indaco); border-radius: 2px;
+  }
+  .info-optional-tag {
+    font-size: 9.5px; font-weight: 400; font-style: italic;
+    color: var(--text-muted); letter-spacing: 0; text-transform: none; margin-left: 4px;
+  }
+  .info-fields {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px 20px;
+  }
+  .info-field { display: flex; flex-direction: column; gap: 5px; }
+  .info-label {
+    font-size: 10.5px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--text-muted);
+  }
+  .info-input {
+    border: 1.5px solid var(--border-mid); border-radius: 6px;
+    padding: 8px 12px; font-family: 'Inter', sans-serif; font-size: 13.5px;
+    color: var(--text); background: var(--white); outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+  .info-input:focus { border-color: var(--indaco); box-shadow: 0 0 0 3px rgba(58,87,232,0.1); }
+  .info-input::placeholder { color: var(--border-mid); font-style: italic; }
+
+  /* ─── SECTION HEAD ─── */
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 12px; flex-wrap: wrap; gap: 8px;
+  }
+  .section-title {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.8px; text-transform: uppercase;
+    color: var(--text-muted); display: flex; align-items: center; gap: 8px;
+  }
+  .section-title::before {
+    content: ''; width: 3px; height: 14px; background: var(--indaco);
+    border-radius: 2px; display: inline-block;
+  }
+
+  /* ─── CARD ─── */
+  .card {
+    background: var(--white); border: 1.5px solid var(--border);
+    border-radius: var(--radius); box-shadow: var(--shadow-sm); overflow: hidden;
+  }
+  .table-scroll {
+    overflow-x: auto; overflow-y: auto; max-height: 480px; -webkit-overflow-scrolling: touch;
+  }
+
+  /* ─── INPUT TABLE ─── */
+  .data-table { width: 100%; border-collapse: collapse; table-layout: fixed; min-width: 340px; }
+  .data-table thead { position: sticky; top: 0; z-index: 10; }
+  .data-table thead th {
+    background: var(--indaco-soft); border-bottom: 2px solid var(--indaco-mid);
+    border-right: 1px solid var(--border); padding: 10px 12px; text-align: left;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--indaco); user-select: none;
+  }
+  .data-table thead th:last-child { border-right: none; }
+  .data-table thead th:first-child { width: 48px; text-align: center; color: var(--text-muted); }
+  .row-num {
+    background: var(--row-alt); border-right: 1px solid var(--border);
+    border-bottom: 1px solid var(--border); text-align: center; color: var(--text-muted);
+    font-size: 10px; font-weight: 500; height: var(--cell-h);
+    vertical-align: middle; user-select: none; width: 48px;
+  }
+  .data-table tbody td {
+    border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 0; height: var(--cell-h);
+  }
+  .data-table tbody td:last-child { border-right: none; }
+  .data-table tbody tr:last-child td { border-bottom: none; }
+  .data-table tbody tr:nth-child(even) .row-num,
+  .data-table tbody tr:nth-child(even) td { background: var(--row-alt); }
+  .data-table tbody tr:hover .row-num { color: var(--indaco); background: var(--indaco-soft); }
+  .data-table tbody tr:hover td { background: #fafbff; }
+  .cell-input {
+    width: 100%; height: var(--cell-h); background: transparent; border: none;
+    color: var(--text); font-family: 'Inter', monospace; font-size: 13.5px;
+    padding: 0 12px; outline: none; transition: background 0.1s, box-shadow 0.1s;
+  }
+  .cell-input:focus {
+    background: var(--indaco-soft); box-shadow: inset 0 0 0 2px var(--indaco); color: var(--indaco-dark);
+  }
+  .cell-input::placeholder { color: var(--border-mid); }
+
+  /* ─── HINTS ─── */
+  .hints {
+    padding: 10px 14px; background: var(--row-alt); border-top: 1px solid var(--border);
+    display: flex; gap: 14px; flex-wrap: wrap; font-size: 11px; color: var(--text-muted);
+  }
+  .hints span { display: flex; align-items: center; gap: 4px; }
+  kbd {
+    background: var(--white); border: 1px solid var(--border-mid); border-radius: 4px;
+    padding: 1px 6px; font-family: 'Inter', monospace; font-size: 10px; color: var(--text-mid);
+    box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+  }
+
+  /* ─── STATUS ─── */
+  .statusbar { display: flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-muted); flex-wrap: wrap; }
+  .status-pill {
+    background: var(--indaco-soft); border: 1px solid var(--indaco-mid);
+    color: var(--indaco); border-radius: 20px; padding: 3px 10px; font-weight: 600; font-size: 11px;
+  }
+
+  /* ─── OUTPUT ─── */
+  #output-section { display: none; }
+
+  .summary-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+    gap: 12px; margin-bottom: 16px;
+  }
+  .stat-card {
+    background: var(--white); border: 1.5px solid var(--border);
+    border-radius: var(--radius); padding: 14px 18px; box-shadow: var(--shadow-sm);
+  }
+  .stat-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 1.5px; text-transform: uppercase;
+    color: var(--text-muted); margin-bottom: 4px;
+  }
+  .stat-value { font-family: 'Playfair Display', serif; font-size: 28px; color: var(--indaco); line-height: 1; }
+  .stat-value.alt { color: var(--green); }
+
+  .output-table { width: 100%; border-collapse: collapse; min-width: 560px; }
+  .output-table thead { position: sticky; top: 0; z-index: 5; }
+  .output-table thead th {
+    background: var(--indaco-soft); border-bottom: 2px solid var(--indaco-mid);
+    border-right: 1px solid var(--border); padding: 10px 14px; text-align: left;
+    font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase;
+    color: var(--indaco); white-space: nowrap;
+  }
+  .output-table thead th:last-child { border-right: none; }
+  .output-table tbody td {
+    border-right: 1px solid var(--border); border-bottom: 1px solid var(--border);
+    padding: 9px 14px; vertical-align: middle; font-size: 13px;
+  }
+  .output-table tbody td:last-child { border-right: none; }
+  .output-table tbody tr:last-child td { border-bottom: none; }
+  .output-table tbody tr:nth-child(even) td { background: var(--row-alt); }
+  .output-table tbody tr:hover td { background: var(--indaco-soft); }
+  .group-header-row td {
+    background: var(--indaco) !important; color: white !important;
+    font-weight: 700; font-size: 11.5px; letter-spacing: 0.5px;
+    padding: 8px 14px; border-color: var(--indaco-dark) !important;
+  }
+  .badge {
+    display: inline-flex; align-items: center; justify-content: center;
+    min-width: 26px; height: 22px; padding: 0 7px;
+    background: var(--indaco-soft); border: 1.5px solid var(--indaco-mid);
+    border-radius: 5px; font-size: 11px; font-weight: 700; color: var(--indaco);
+  }
+  .td-pct { color: var(--text-mid); font-variant-numeric: tabular-nums; }
+  .td-marker { font-weight: 700; color: var(--green); font-variant-numeric: tabular-nums; }
+
+  /* ─── TOAST ─── */
+  #toast {
+    position: fixed; bottom: 20px; left: 50%;
+    transform: translateX(-50%) translateY(12px);
+    background: var(--text); color: white; padding: 10px 20px; border-radius: 8px;
+    font-size: 12.5px; font-weight: 500; z-index: 9999; opacity: 0;
+    transition: all 0.22s; pointer-events: none; white-space: nowrap; box-shadow: var(--shadow-md);
+  }
+  #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  #toast.error { background: var(--accent); }
+  #toast.success { background: var(--green); }
+
+  /* ─── SCROLLBAR ─── */
+  ::-webkit-scrollbar { width: 5px; height: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border-mid); border-radius: 4px; }
+
+  /* ─── RESPONSIVE ─── */
+  @media (max-width: 600px) {
+    :root { --cell-h: 42px; }
+    .header-inner { padding: 12px 14px; }
+    .page { padding: 16px 12px 40px; }
+    .logo-name { font-size: 15px; }
+    .logo-tagline { display: none; }
+    .btn { padding: 9px 12px; font-size: 12px; }
+    .btn-label { display: none; }
+    .info-fields { grid-template-columns: 1fr 1fr; }
+    .cell-input { font-size: 14px; padding: 0 10px; }
+  }
+  @media (max-width: 420px) {
+    .summary-grid { grid-template-columns: 1fr 1fr; }
+    .info-fields { grid-template-columns: 1fr; }
+  }
+
+  /* ══════════════════════════════════════════
+     PRINT — only output section prints
+  ══════════════════════════════════════════ */
+  @media print {
+    * { -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+
+    body { background: white !important; font-size: 11px; margin: 0; }
+
+    /* hide everything except the output section */
+    header,
+    #input-section,
+    #jobInfoCard,
+    #toast { display: none !important; }
+
+    /* show output */
+    #output-section { display: block !important; }
+
+    .page {
+      padding: 0 !important; gap: 10px !important;
+      max-width: 100% !important; margin: 0 !important;
+    }
+
+    /* show the print-only blocks */
+    .print-header { display: flex !important; }
+    .print-job-strip { display: flex !important; }
+
+    /* hide the on-screen print button */
+    .btn-print, .section-head .btn-print { display: none !important; }
+
+    /* ── print header ── */
+    .print-header {
+      align-items: flex-start; justify-content: space-between;
+      border-bottom: 2.5px solid #3a57e8;
+      padding-bottom: 10px; margin-bottom: 12px;
+    }
+    .ph-left .ph-name {
+      font-family: 'Playfair Display', serif; font-size: 22px;
+      font-weight: 700; color: #3a57e8; line-height: 1;
+    }
+    .ph-left .ph-sub {
+      font-size: 9px; color: #8c93a8; letter-spacing: 1.5px;
+      text-transform: uppercase; margin-top: 3px;
+    }
+    .ph-right { text-align: right; font-size: 10px; color: #4a5168; line-height: 1.8; }
+    .ph-right strong { color: #1a1f2e; }
+
+    /* ── job info strip ── */
+    .print-job-strip {
+      flex-wrap: wrap; gap: 0;
+      border: 1px solid #e2e6ed; border-radius: 6px;
+      overflow: hidden; margin-bottom: 12px;
+    }
+    .pjs-field {
+      flex: 1; min-width: 130px;
+      padding: 7px 13px; border-right: 1px solid #e2e6ed;
+    }
+    .pjs-field:last-child { border-right: none; }
+    .pjs-label {
+      font-size: 8.5px; font-weight: 700; letter-spacing: 1.2px;
+      text-transform: uppercase; color: #8c93a8; margin-bottom: 3px;
+    }
+    .pjs-val { font-size: 11px; font-weight: 600; color: #1a1f2e; }
+    .pjs-empty { font-size: 10px; color: #ccc; font-style: italic; }
+
+    /* ── summary grid ── */
+    .summary-grid {
+      display: flex !important; gap: 8px; margin-bottom: 10px;
+    }
+    .stat-card { flex: 1; padding: 8px 12px; box-shadow: none !important; border: 1px solid #e2e6ed; }
+    .stat-value { font-size: 20px !important; }
+    .stat-label { font-size: 8.5px !important; }
+
+    /* ── result card ── */
+    .card { box-shadow: none !important; border: 1px solid #e2e6ed !important; }
+    .table-scroll { max-height: none !important; overflow: visible !important; }
+
+    .output-table { min-width: 0 !important; font-size: 10.5px; }
+    .output-table thead th {
+      font-size: 9.5px !important; padding: 7px 10px !important;
+      background: #eef1fd !important; color: #3a57e8 !important;
+    }
+    .output-table tbody td { padding: 6px 10px !important; }
+    .output-table tbody tr:nth-child(even) td { background: #fafbfd !important; }
+
+    .group-header-row td {
+      background: #3a57e8 !important; color: white !important; font-size: 10px !important;
+    }
+    .badge {
+      background: #eef1fd !important; border-color: #c5cdf9 !important;
+      color: #3a57e8 !important; font-size: 9.5px !important;
+    }
+    .td-pct { color: #4a5168 !important; }
+    .td-marker { color: #1aad6e !important; }
+
+    .section-head { margin-bottom: 6px !important; }
+    .section-title { font-size: 10px !important; }
+
+    tr { page-break-inside: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ── HEADER ── -->
+<header>
+  <div class="header-inner">
+    <div class="logo">
+      <div class="logo-mark">
+        <svg viewBox="0 0 24 24"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h10v2H4z"/></svg>
+      </div>
+      <div class="logo-text">
+        <span class="logo-name">Indaco</span>
+        <span class="logo-tagline">Bale Grouping Tool</span>
+      </div>
+    </div>
+    <div class="header-btns">
+      <button class="btn btn-ghost" onclick="clearAll()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-3.5"/></svg>
+        <span class="btn-label">Clear</span>
+      </button>
+      <button class="btn btn-primary" onclick="makeGroups()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 8 16 12 12 16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+        Make Group
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ── PAGE ── -->
+<div class="page">
+
+  <!-- 1. JOB INFO -->
+  <div class="info-card" id="jobInfoCard">
+    <div class="info-card-title">
+      Job Information
+      <span class="info-optional-tag">— all fields optional</span>
+    </div>
+    <div class="info-fields">
+      <div class="info-field">
+        <label class="info-label" for="f_style">Style No.</label>
+        <input class="info-input" id="f_style" placeholder="e.g. ST-2024-001" autocomplete="off">
+      </div>
+      <div class="info-field">
+        <label class="info-label" for="f_fabric">Fabric No.</label>
+        <input class="info-input" id="f_fabric" placeholder="e.g. FB-4421" autocomplete="off">
+      </div>
+      <div class="info-field">
+        <label class="info-label" for="f_date">Date</label>
+        <input class="info-input" id="f_date" type="date" autocomplete="off">
+      </div>
+      <div class="info-field">
+        <label class="info-label" for="f_wash">Wash</label>
+        <input class="info-input" id="f_wash" placeholder="e.g. Stone Wash" autocomplete="off">
+      </div>
+    </div>
+  </div>
+
+  <!-- 2. INPUT TABLE -->
+  <div id="input-section">
+    <div class="section-head">
+      <div class="section-title">Input Data</div>
+      <div class="statusbar">Rows ready:&nbsp;<span class="status-pill" id="rowCount">0</span></div>
+    </div>
+    <div class="card">
+      <div class="table-scroll">
+        <table class="data-table">
+          <colgroup><col style="width:48px"><col><col><col></colgroup>
+          <thead>
+            <tr>
+              <th style="text-align:center">#</th>
+              <th>Bale No</th><th>Length</th><th>Width</th>
+            </tr>
+          </thead>
+          <tbody id="inputBody"></tbody>
+        </table>
+      </div>
+      <div class="hints">
+        <span><kbd>Enter</kbd> move down</span>
+        <span><kbd>Tab</kbd> move right</span>
+        <span><kbd>Ctrl+V</kbd> paste from Excel</span>
+        <span><kbd>↑ ↓</kbd> navigate</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3. OUTPUT -->
+  <div id="output-section">
+
+    <!-- PRINT-ONLY header (hidden on screen via inline style, shown in @print) -->
+    <div class="print-header" style="display:none">
+      <div class="ph-left">
+        <div class="ph-name">Indaco</div>
+        <div class="ph-sub">Bale Grouping Tool</div>
+      </div>
+      <div class="ph-right" id="printDateTime"></div>
+    </div>
+
+    <!-- PRINT-ONLY job info strip -->
+    <div class="print-job-strip" id="printJobStrip" style="display:none"></div>
+
+    <div class="section-head">
+      <div class="section-title">Grouping Result</div>
+      <button class="btn btn-print" onclick="doPrint()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+             stroke-linecap="round" stroke-linejoin="round" width="14" height="14">
+          <polyline points="6 9 6 2 18 2 18 9"/>
+          <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+          <rect x="6" y="14" width="12" height="8"/>
+        </svg>
+        Print Result
+      </button>
+    </div>
+
+    <div class="summary-grid" id="summaryGrid"></div>
+
+    <div class="card">
+      <div class="table-scroll">
+        <table class="output-table">
+          <thead>
+            <tr>
+              <th>Group</th><th>Bale No</th><th>Length</th><th>Width</th>
+              <th>Length %</th><th>Width %</th><th>Marker</th>
+            </tr>
+          </thead>
+          <tbody id="outputBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+  </div><!-- /output-section -->
+
+</div><!-- /page -->
+
+<div id="toast"></div>
+
+<script>
+const ROWS = 150;
+const tbody = document.getElementById('inputBody');
+
+/* ── build table ── */
+function buildTable() {
+  tbody.innerHTML = '';
+  for (let i = 0; i < ROWS; i++) {
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="row-num">${i+1}</td>
+      <td><input class="cell-input" data-row="${i}" data-col="0" placeholder="—" inputmode="text"></td>
+      <td><input class="cell-input" data-row="${i}" data-col="1" placeholder="0.00" inputmode="decimal"></td>
+      <td><input class="cell-input" data-row="${i}" data-col="2" placeholder="0.00" inputmode="decimal"></td>`;
+    tbody.appendChild(tr);
+  }
+  attachEvents();
+}
+
+function attachEvents() {
+  document.querySelectorAll('.cell-input').forEach(inp => {
+    inp.addEventListener('keydown', handleKey);
+    inp.addEventListener('paste', handlePaste);
+    inp.addEventListener('input', updateCount);
+  });
+}
+
+function getCell(r, c) {
+  return document.querySelector(`.cell-input[data-row="${r}"][data-col="${c}"]`);
+}
+
+function handleKey(e) {
+  const r = +this.dataset.row, c = +this.dataset.col;
+  let t = null;
+  if      (e.key === 'Enter')     { e.preventDefault(); t = getCell(r+1, c); }
+  else if (e.key === 'Tab')       { e.preventDefault(); t = c<2 ? getCell(r,c+1) : getCell(r+1,0); }
+  else if (e.key === 'ArrowDown') { e.preventDefault(); t = getCell(r+1, c); }
+  else if (e.key === 'ArrowUp')   { e.preventDefault(); t = getCell(r-1, c); }
+  else if (e.key === 'ArrowRight' && this.selectionStart === this.value.length) { e.preventDefault(); t = getCell(r,c+1); }
+  else if (e.key === 'ArrowLeft'  && this.selectionStart === 0)                 { e.preventDefault(); t = getCell(r,c-1); }
+  if (t) t.focus();
+}
+
+function handlePaste(e) {
+  e.preventDefault();
+  const text = (e.clipboardData || window.clipboardData).getData('text');
+  const sr = +this.dataset.row, sc = +this.dataset.col;
+  const lines = text.trim().split(/\r?\n/);
+  lines.forEach((line, ri) => {
+    line.split('\t').forEach((val, ci) => {
+      const inp = getCell(sr+ri, sc+ci);
+      if (inp) { inp.value = val.trim(); inp.dispatchEvent(new Event('input')); }
+    });
+  });
+  updateCount();
+  showToast(`Pasted ${lines.length} row(s)`, 'success');
+}
+
+function updateCount() {
+  let n = 0;
+  for (let i = 0; i < ROWS; i++) {
+    if (getCell(i,0)?.value.trim() && getCell(i,1)?.value.trim() && getCell(i,2)?.value.trim()) n++;
+  }
+  document.getElementById('rowCount').textContent = n;
+}
+
+function clearAll() {
+  document.querySelectorAll('.cell-input').forEach(inp => inp.value = '');
+  ['f_style','f_fabric','f_date','f_wash'].forEach(id => { document.getElementById(id).value = ''; });
+  document.getElementById('output-section').style.display = 'none';
+  updateCount();
+  showToast('Cleared');
+}
+
+/* ── rounding ── */
+function specRound(x) {
+  const fl = Math.floor(x), fr = x - fl;
+  if (fr < 0.35) return fl;
+  if (fr < 0.75) return fl + 0.5;
+  return fl + 1;
+}
+function fmt(n) { return Number.isInteger(n) ? String(n) : n.toFixed(1); }
+
+function fmtDate(val) {
+  if (!val) return '';
+  const [y,m,d] = val.split('-');
+  return `${d}/${m}/${y}`;
+}
+
+/* ── refresh print blocks ── */
+function refreshPrintBlocks() {
+  // date/time
+  const now = new Date();
+  document.getElementById('printDateTime').innerHTML =
+    `Printed: <strong>${now.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})} 
+    ${now.toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})}</strong>`;
+
+  // job info strip
+  const fields = [
+    { label:'Style No.',  val: document.getElementById('f_style').value.trim() },
+    { label:'Fabric No.', val: document.getElementById('f_fabric').value.trim() },
+    { label:'Date',       val: fmtDate(document.getElementById('f_date').value) },
+    { label:'Wash',       val: document.getElementById('f_wash').value.trim() },
+  ];
+  document.getElementById('printJobStrip').innerHTML = fields.map(f => `
+    <div class="pjs-field">
+      <div class="pjs-label">${f.label}</div>
+      ${f.val ? `<div class="pjs-val">${f.val}</div>` : `<div class="pjs-empty">—</div>`}
+    </div>`).join('');
+}
+
+/* ── grouping ── */
+function makeGroups() {
+  const bales = [];
+  for (let i = 0; i < ROWS; i++) {
+    const bn = getCell(i,0)?.value.trim();
+    const ls = getCell(i,1)?.value.trim();
+    const ws = getCell(i,2)?.value.trim();
+    if (!bn || !ls || !ws) continue;
+    const len = parseFloat(ls), wid = parseFloat(ws);
+    if (isNaN(len) || isNaN(wid)) continue;
+    let lp = 100 - len * 2;
+    let wp = 100 - wid * 2;
+    if (lp >= -2.6 && lp <= -0.1) lp = 0;
+    bales.push({ bn, len, wid, lp, wp });
+  }
+
+  if (!bales.length) {
+    showToast('No valid data. Fill Bale No, Length and Width.', 'error');
+    return;
+  }
+
+  const sorted = [...bales].sort((a,b) => a.lp - b.lp || a.wp - b.wp);
+  const groups = [];
+
+  sorted.forEach((bale, idx) => {
+    let placed = false;
+    for (const grp of groups) {
+      const lps = grp.map(i => sorted[i].lp);
+      const wps = grp.map(i => sorted[i].wp);
+      const lMin = Math.min(...lps, bale.lp), lMax = Math.max(...lps, bale.lp);
+      const wMin = Math.min(...wps, bale.wp), wMax = Math.max(...wps, bale.wp);
+      if ((lMax - lMin) <= 1.6 && (wMax - wMin) <= 1.6) { grp.push(idx); placed = true; break; }
+    }
+    if (!placed) groups.push([idx]);
+  });
+
+  const ob = document.getElementById('outputBody'); ob.innerHTML = '';
+  const sg = document.getElementById('summaryGrid'); sg.innerHTML = '';
+  let totalBales = 0;
+  const markerSet = new Set();
+
+  groups.forEach((grp, gi) => {
+    const members = grp.map(i => sorted[i]);
+    const avgLp = members.reduce((s,b) => s+b.lp, 0) / members.length;
+    const avgWp = members.reduce((s,b) => s+b.wp, 0) / members.length;
+    const marker = `${fmt(specRound(avgLp))} × ${fmt(specRound(avgWp))}`;
+    markerSet.add(marker);
+    totalBales += members.length;
+
+    const hdr = document.createElement('tr');
+    hdr.className = 'group-header-row';
+    hdr.innerHTML = `<td colspan="7">Group ${gi+1} &nbsp;·&nbsp; ${members.length} bale${members.length!==1?'s':''} &nbsp;&nbsp; Avg L%: ${avgLp.toFixed(3)} &nbsp;·&nbsp; Avg W%: ${avgWp.toFixed(3)} &nbsp;&nbsp; Marker: ${marker}</td>`;
+    ob.appendChild(hdr);
+
+    members.forEach(b => {
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td><span class="badge">${gi+1}</span></td>
+        <td>${b.bn}</td><td>${b.len}</td><td>${b.wid}</td>
+        <td class="td-pct">${b.lp.toFixed(3)}</td>
+        <td class="td-pct">${b.wp.toFixed(3)}</td>
+        <td class="td-marker">${marker}</td>`;
+      ob.appendChild(tr);
+    });
+  });
+
+  sg.innerHTML = `
+    <div class="stat-card"><div class="stat-label">Total Bales</div><div class="stat-value">${totalBales}</div></div>
+    <div class="stat-card"><div class="stat-label">Groups</div><div class="stat-value">${groups.length}</div></div>
+    <div class="stat-card"><div class="stat-label">Unique Markers</div><div class="stat-value alt">${markerSet.size}</div></div>
+    <div class="stat-card"><div class="stat-label">Avg / Group</div><div class="stat-value alt">${(totalBales/groups.length).toFixed(1)}</div></div>`;
+
+  refreshPrintBlocks();
+
+  const outSec = document.getElementById('output-section');
+  outSec.style.display = 'block';
+  setTimeout(() => outSec.scrollIntoView({ behavior:'smooth', block:'start' }), 60);
+  showToast(`${groups.length} groups from ${totalBales} bales`, 'success');
+}
+
+function doPrint() {
+  refreshPrintBlocks();
+  window.print();
+}
+
+function showToast(msg, type='') {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.className = 'show ' + type;
+  setTimeout(() => t.className = '', 2800);
+}
+
+buildTable();
+updateCount();
+</script>
+</body>
+</html>
